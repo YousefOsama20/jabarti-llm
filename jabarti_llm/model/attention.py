@@ -67,8 +67,8 @@ class MultiHeadAttention(nn.Module):
         scores = q @ k.transpose(-2, -1)
         scores = scores / self.d_k**0.5
 
-        causal =self.mask[past_len:seq_len, :seq_len]
-        scores = scores.masked_fill(~self.mask, float("-inf"))
+        causal = self.mask[past_len:total_len, :total_len]
+        scores = scores.masked_fill(~causal, float("-inf"))
 
         weights = F.softmax(scores, dim=-1)
         out = weights @ v
