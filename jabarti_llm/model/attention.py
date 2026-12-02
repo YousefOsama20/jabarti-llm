@@ -38,17 +38,36 @@ class MultiHeadAttention(nn.Module):
 
         self.register_buffer("mask", mask, persistent=False)
 
-    def forward(self, x):
+    def forward(self, x, kv_cache=None, use_cache=False):
 
+        """kv_cache is the (key, value) pair from every previous step.
+
+        During training it is always None: the whole sequence arrives at once.
+        During generation (ch11) it holds everything computed so far, so this
+        step only has to project the one new token and append to it.
+        """
+    
         batch_size, seq_len, d_model = x.shape
 
         q = self.W_q(x).view(batch_size, seq_len, self.n_heads, self.d_k).transpose(1, 2)
         k = self.W_k(x).view(batch_size, seq_len, self.n_heads, self.d_k).transpose(1, 2)
         v = self.W_v(x).view(batch_size, seq_len, self.n_heads, self.d_k).transpose(1, 2)
 
+        past_len = 0
+        if kv_cache is not None:
+            past_key, past_value = kv_cache
+            past_len = past_key.size(2) 
+
+            k = torch.cat([past_key, k], dim=2)
+            v = torch.cat([past_value, v], dim=2)
+
+        updated_cache = (k, v) if use_cache else None
+        total_len = past_len + seq_len
+
         scores = q @ k.transpose(-2, -1)
         scores = scores / self.d_k**0.5
 
+        causal =self.mask[past_len:seq_len, :seq_len]
         scores = scores.masked_fill(~self.mask, float("-inf"))
 
         weights = F.softmax(scores, dim=-1)
