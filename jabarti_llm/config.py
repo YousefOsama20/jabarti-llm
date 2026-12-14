@@ -19,6 +19,8 @@ class ModelConfig:
 
     n_heads: int = 12
     qkv_bias: bool = False
+    pad_id: int = 0
+    tie_weights: bool = True
 
     def __post_init__(self):
         if self.d_ff is None:
@@ -29,4 +31,10 @@ class ModelConfig:
         """The width of one head's Query, Key and Value vectors."""
         return self.d_model // self.n_heads
 
+    @classmethod
+    def jabarti(cls):
+        return cls(
+            d_model=512, n_heads=8, n_layers=8,
+            dropout=0.05
+        )
     
