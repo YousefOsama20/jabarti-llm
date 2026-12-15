@@ -18,8 +18,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 CURRENT_WD = Path(__file__).parent
 CLEAN_PATHS = [
-    CURRENT_WD / "output" / "phase1_train_clean.parquet",
-    CURRENT_WD / "output" / "phase2_train_clean.parquet",   
+    CURRENT_WD / "output" / "tokenizer_corpus.parquet",
 ]
 
 OUTPUT_PATH = CURRENT_WD / "tokenizer.json"
@@ -41,9 +40,10 @@ def build_tokenizer():
 
     tokenizer.normalizer = build_normalizer()
     tokenizer.pre_tokenizer = pre_tokenizers.Metaspace(prepend_scheme="always")
-    tokenizer.decoder = decoders.Metaspace(prepend_scheme="always")
+    tokenizer.decoder       = decoders.Metaspace(prepend_scheme="always")
 
     return tokenizer
+
 
 # ============================================================
 # 2. Train BPE on the corpus
@@ -69,6 +69,7 @@ def train(tokenizer, df):
 
     return tokenizer
 
+    
 # ============================================================
 # MAIN
 # ============================================================
